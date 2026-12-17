@@ -1,0 +1,1865 @@
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: {
+              50: '#FFFDF9',
+              100: '#FDF6EC',
+              200: '#F5E9DA',
+              300: '#E6D4BE',
+            },
+            cocoa: {
+              800: '#3E322C',
+              700: '#5C4B42',
+              600: '#7D685D',
+            },
+            skysoft: {
+              50: '#EDF6FC',
+              100: '#D6ECFA',
+              300: '#9CCCEB',
+              500: '#7BB6D9',
+              700: '#3E7A9E',
+            },
+            mintsweet: {
+              50: '#ECF8F3',
+              100: '#D1EFE3',
+              500: '#7EC4A7',
+              700: '#2E7D5E',
+            },
+            rosesweet: {
+              50: '#FFF0EE',
+              100: '#FDE0DC',
+              500: '#F28B82',
+              700: '#B84A41',
+            },
+            honeysweet: {
+              50: '#FFF8EB',
+              100: '#FCECC9',
+              500: '#E8B86D',
+              700: '#9A671E',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ============================================================
+       CUSTOM STYLES & ANIMATIONS (Sweet Cream & Pastel Theme)
+       ============================================================ */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Inter', sans-serif;
+      background-color: #FFFDF9;
+      background-image:
+        radial-gradient(circle at 12% 12%, rgba(242, 139, 130, 0.11), transparent 36%),
+        radial-gradient(circle at 88% 14%, rgba(123, 182, 217, 0.13), transparent 36%),
+        radial-gradient(circle at 80% 88%, rgba(232, 184, 109, 0.13), transparent 40%),
+        linear-gradient(180deg, #FFFDF9 0%, #FDF6EC 100%);
+      color: #3E322C;
+      overflow-x: hidden;
+    }
+
+    .card-sweet {
+      background: rgba(255, 253, 249, 0.96);
+      border: 1.5px solid #F5E9DA;
+      box-shadow: 0 12px 28px rgba(92, 75, 66, 0.08), 0 2px 6px rgba(62, 50, 44, 0.04);
+    }
+
+    .btn-sweet {
+      background: linear-gradient(135deg, #F28B82 0%, #E8B86D 100%);
+      box-shadow: 0 7px 18px rgba(242, 139, 130, 0.28);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    }
+    .btn-sweet:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 11px 22px rgba(232, 184, 109, 0.34);
+      filter: brightness(1.03);
+    }
+    .btn-sweet:active:not(:disabled) {
+      transform: translateY(1px) scale(0.98);
+    }
+    .btn-sweet:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-sky-sweet {
+      background: linear-gradient(135deg, #7BB6D9 0%, #7EC4A7 100%);
+      box-shadow: 0 6px 16px rgba(123, 182, 217, 0.28);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .btn-sky-sweet:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(126, 196, 167, 0.34);
+    }
+    .btn-sky-sweet:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    /* 16-tile Square Monopoly Grid Layout (5x5 outer ring) */
+    .monopoly-board {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-rows: repeat(5, minmax(84px, auto));
+      gap: 6px;
+    }
+
+    @media (min-width: 640px) {
+      .monopoly-board {
+        grid-template-rows: repeat(5, minmax(102px, auto));
+        gap: 8px;
+      }
+    }
+
+    .board-center {
+      grid-column: 2 / 5;
+      grid-row: 2 / 5;
+      background: linear-gradient(155deg, #FDF6EC 0%, #FFFDF9 52%, #EDF6FC 100%);
+      border: 1.5px solid #E6D4BE;
+      border-radius: 20px;
+    }
+
+    .tile-cell {
+      position: relative;
+      border-radius: 13px;
+      border: 1.5px solid #F5E9DA;
+      background: #FFFDF9;
+      padding: 5px 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+      overflow: hidden;
+    }
+
+    .tile-cell.owned-p1 {
+      border-width: 2px;
+      border-color: #7BB6D9;
+      background: linear-gradient(180deg, #EDF6FC 0%, #FFFDF9 65%);
+    }
+
+    .tile-cell.owned-p2 {
+      border-width: 2px;
+      border-color: #F28B82;
+      background: linear-gradient(180deg, #FFF0EE 0%, #FFFDF9 65%);
+    }
+
+    .tile-cell.active-landing {
+      box-shadow: 0 0 0 3px rgba(232, 184, 109, 0.35);
+      transform: scale(1.02);
+      z-index: 6;
+    }
+
+    @keyframes diceTumble {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-16deg) scale(1.12) translateY(-4px); }
+      50% { transform: rotate(15deg) scale(1.14) translateY(-6px); }
+      75% { transform: rotate(-9deg) scale(1.06) translateY(-2px); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+    .dice-rolling {
+      animation: diceTumble 0.45s ease-in-out infinite;
+    }
+
+    @keyframes cardReveal {
+      0% { opacity: 0; transform: scale(0.88) rotateY(-18deg); }
+      100% { opacity: 1; transform: scale(1) rotateY(0deg); }
+    }
+    .card-reveal {
+      animation: cardReveal 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up {
+      animation: fadeSlideUp 0.24s ease-out;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #score-certificate, #score-certificate * { visibility: visible; }
+      #score-certificate {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none;
+        border: 2px solid #7BB6D9;
+      }
+    }
+  </style>
+</head>
+<body class="p-2.5 sm:p-5">
+
+  <div class="max-w-6xl mx-auto">
+
+    <!-- Top Utility Bar -->
+    <header class="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
+      <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-cocoa-700">
+        <span class="w-2.5 h-2.5 rounded-full bg-mintsweet-500"></span>
+        E-LKPD Eksponen • Fase E / Kelas X SMA • Nilai Tambahan
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-rules" type="button"
+          class="px-3 py-1.5 rounded-full bg-cream-50 border border-cream-200 text-xs sm:text-sm font-bold text-cocoa-800 hover:bg-cream-100 transition cursor-pointer">
+          📖 Aturan Main
+        </button>
+        <button id="btn-reset-top" type="button"
+          class="hidden px-3 py-1.5 rounded-full bg-cream-50 border border-cream-200 text-xs sm:text-sm font-bold text-cocoa-800 hover:bg-cream-100 transition cursor-pointer">
+          ↺ Reset
+        </button>
+        <button id="btn-sound" type="button"
+          class="px-3 py-1.5 rounded-full bg-cream-50 border border-cream-200 text-xs sm:text-sm font-bold text-cocoa-800 hover:bg-cream-100 transition cursor-pointer">
+          <span id="sound-icon">🔊</span> <span id="sound-text">Suara ON</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ============================================================
+         1. START / SETUP SCREEN
+         ============================================================ -->
+    <section id="start-screen" class="card-sweet rounded-3xl p-6 sm:p-9 text-center max-w-4xl mx-auto fade-up">
+      <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-rosesweet-50 border border-rosesweet-500/35 text-rosesweet-700 text-xs sm:text-sm font-bold mb-3">
+        🍰 Monopoli Eksponen • Edisi Cream Manis &amp; Rumah Hak Milik
+      </div>
+
+      <h1 class="font-display text-3xl sm:text-5xl font-extrabold text-cocoa-800 tracking-tight mb-2">
+        MONOPOLI EKSPONEN
+      </h1>
+      <p class="text-sm sm:text-base text-cocoa-600 max-w-2xl mx-auto mb-6 leading-relaxed">
+        Kocok dadu di papan pastel manis, tarik <strong>Kartu Kesempatan &amp; Kejutan</strong>, raih <strong>Langkah Ganda</strong> saat beruntung, bangun <strong>Rumah Hak Milik (Lv1–Lv3)</strong> di setiap aset yang berhasil ditaklukkan, dan nikmati waktu berpikir lega (<strong>60 detik</strong> atau <strong>Mode Santai</strong>).
+      </p>
+
+      <!-- Mode Selection & Player Names -->
+      <div class="max-w-2xl mx-auto bg-cream-100/80 border border-cream-200 rounded-2xl p-4 sm:p-5 mb-6 text-left">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-cocoa-700 mb-2.5">Pilih Mode Bermain</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
+          <button id="mode-bot" type="button" data-mode="bot"
+            class="mode-btn px-4 py-3 rounded-xl border-2 border-rosesweet-500 bg-rosesweet-50 text-cocoa-800 font-bold text-sm text-left transition cursor-pointer">
+            🤖 1 Pemain vs Bot Rival
+            <div class="text-[11px] font-normal text-cocoa-600 mt-0.5">Cocok untuk mengejar nilai tambahan mandiri.</div>
+          </button>
+          <button id="mode-pvp" type="button" data-mode="pvp"
+            class="mode-btn px-4 py-3 rounded-xl border-2 border-cream-200 bg-cream-50 text-cocoa-800 font-bold text-sm text-left hover:border-skysoft-500 transition cursor-pointer">
+            👥 2 Pemain Lokal (1 Perangkat)
+            <div class="text-[11px] font-normal text-cocoa-600 mt-0.5">Bergantian kocok dadu, tarik kartu &amp; adu rumah.</div>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="p1-name" class="block text-xs font-bold text-cocoa-800 mb-1">Nama Pemain 1</label>
+            <input id="p1-name" type="text" maxlength="24" placeholder="Contoh: Nasywa"
+              class="w-full px-3.5 py-2 rounded-xl bg-cream-50 border border-cream-200 focus:border-skysoft-500 focus:outline-none text-sm text-cocoa-800" />
+          </div>
+          <div id="p2-name-wrap">
+            <label id="p2-label" for="p2-name" class="block text-xs font-bold text-cocoa-800 mb-1">Nama Rival Bot</label>
+            <input id="p2-name" type="text" maxlength="24" placeholder="Rival Pastel"
+              class="w-full px-3.5 py-2 rounded-xl bg-cream-50 border border-cream-200 focus:border-skysoft-500 focus:outline-none text-sm text-cocoa-800" />
+          </div>
+          <div>
+            <label for="p-class" class="block text-xs font-bold text-cocoa-800 mb-1">Kelas (Opsional)</label>
+            <input id="p-class" type="text" maxlength="16" placeholder="Contoh: X IPA 1"
+              class="w-full px-3.5 py-2 rounded-xl bg-cream-50 border border-cream-200 focus:border-skysoft-500 focus:outline-none text-sm text-cocoa-800" />
+          </div>
+        </div>
+
+        <!-- Round & Relaxed Timer Options -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 pt-3.5 border-t border-cream-200">
+          <div>
+            <label for="round-select" class="block text-xs font-bold text-cocoa-800 mb-1">Durasi Permainan</label>
+            <select id="round-select"
+              class="w-full px-3.5 py-2 rounded-xl bg-cream-50 border border-cream-200 focus:border-skysoft-500 focus:outline-none text-sm font-semibold text-cocoa-800">
+              <option value="8" selected>8 Ronde (Seru &amp; Padat • ±10 mnt)</option>
+              <option value="10">10 Ronde (Standar • ±15 mnt)</option>
+              <option value="12">12 Ronde (Maraton)</option>
+            </select>
+          </div>
+          <div>
+            <label for="timer-mode-select" class="block text-xs font-bold text-cocoa-800 mb-1">Pengaturan Waktu Soal</label>
+            <select id="timer-mode-select"
+              class="w-full px-3.5 py-2 rounded-xl bg-cream-50 border border-cream-200 focus:border-skysoft-500 focus:outline-none text-sm font-semibold text-cocoa-800">
+              <option value="60" selected>Timer 60 Detik (Lega + Jeda)</option>
+              <option value="0">Mode Santai (Tanpa Batas Waktu)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <button id="btn-start" type="button"
+        class="btn-sweet w-full sm:w-auto px-10 py-3.5 rounded-2xl text-cocoa-800 font-display font-extrabold text-base sm:text-lg cursor-pointer">
+        Mulai Monopoli Eksponen
+      </button>
+    </section>
+
+    <!-- ============================================================
+         2. MAIN GAMEPLAY SCREEN (BOARD + PLAYER PANELS)
+         ============================================================ -->
+    <section id="game-screen" class="hidden fade-up">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
+
+        <!-- Left / Top Player & Property Ownership Panels -->
+        <div class="lg:col-span-3 grid grid-cols-2 lg:grid-cols-1 gap-2.5">
+          <!-- Player 1 Card -->
+          <div id="panel-p1" class="card-sweet rounded-2xl p-3.5 border-2 border-skysoft-500 transition">
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-4 h-4 rounded-full bg-skysoft-500 border-2 border-white shadow shrink-0"></span>
+                <span id="name-p1" class="font-display font-extrabold text-sm text-cocoa-800 truncate">Pemain 1</span>
+              </div>
+              <span id="turn-badge-p1" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-skysoft-700 text-white">GILIRAN</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 mt-2 text-xs">
+              <div class="rounded-lg bg-cream-100 border border-cream-200 px-2.5 py-1.5">
+                <div class="text-[10px] text-cocoa-600">Kas Poin</div>
+                <div id="cash-p1" class="font-display font-extrabold text-cocoa-800 text-sm">300</div>
+              </div>
+              <div class="rounded-lg bg-cream-100 border border-cream-200 px-2.5 py-1.5">
+                <div class="text-[10px] text-cocoa-600">Total Aset</div>
+                <div id="assets-p1" class="font-display font-extrabold text-mintsweet-700 text-sm">300</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between mt-2 text-[11px] text-cocoa-600">
+              <span>🏠 Rumah: <strong id="prop-count-p1" class="text-cocoa-800">0</strong></span>
+              <span id="shield-p1" class="hidden font-bold text-mintsweet-700">🛡️ Bebas Penalti</span>
+            </div>
+          </div>
+
+          <!-- Player 2 / Bot Card -->
+          <div id="panel-p2" class="card-sweet rounded-2xl p-3.5 border-2 border-cream-200 transition">
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-4 h-4 rounded-full bg-rosesweet-500 border-2 border-white shadow shrink-0"></span>
+                <span id="name-p2" class="font-display font-extrabold text-sm text-cocoa-800 truncate">Rival Pastel</span>
+              </div>
+              <span id="turn-badge-p2" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rosesweet-500 text-white">GILIRAN</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 mt-2 text-xs">
+              <div class="rounded-lg bg-cream-100 border border-cream-200 px-2.5 py-1.5">
+                <div class="text-[10px] text-cocoa-600">Kas Poin</div>
+                <div id="cash-p2" class="font-display font-extrabold text-cocoa-800 text-sm">300</div>
+              </div>
+              <div class="rounded-lg bg-cream-100 border border-cream-200 px-2.5 py-1.5">
+                <div class="text-[10px] text-cocoa-600">Total Aset</div>
+                <div id="assets-p2" class="font-display font-extrabold text-mintsweet-700 text-sm">300</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between mt-2 text-[11px] text-cocoa-600">
+              <span>🏠 Rumah: <strong id="prop-count-p2" class="text-cocoa-800">0</strong></span>
+              <span id="shield-p2" class="hidden font-bold text-mintsweet-700">🛡️ Bebas Penalti</span>
+            </div>
+          </div>
+
+          <!-- Owned Houses / Assets Summary (Desktop) -->
+          <div class="hidden lg:block card-sweet rounded-2xl p-3.5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-cocoa-700">🏠 Rumah Hak Milik</span>
+              <span class="text-[10px] font-bold text-cocoa-600">Lv 1–3</span>
+            </div>
+            <div id="property-list" class="space-y-1.5 max-h-56 overflow-y-auto pr-1 text-xs">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Center 16-Tile Square Monopoly Board -->
+        <div class="lg:col-span-9 card-sweet rounded-3xl p-2.5 sm:p-4">
+          <div id="board-grid" class="monopoly-board">
+            <!-- 16 perimeter tiles placed via grid coordinates + center hub -->
+            <div class="board-center p-3 sm:p-4 flex flex-col items-center justify-between text-center">
+              <div class="w-full flex flex-wrap items-center justify-between gap-1.5 text-[11px] sm:text-xs font-bold text-cocoa-800">
+                <span id="round-indicator" class="px-2.5 py-0.5 rounded-full bg-cream-50 border border-cream-200">
+                  Ronde 1 / 8
+                </span>
+                <span id="boost-status-pill" class="px-2.5 py-0.5 rounded-full bg-honeysweet-100 text-honeysweet-700 border border-honeysweet-500/35">
+                  ✨ Dorongan Siap (1×/ronde)
+                </span>
+                <span id="turn-indicator" class="px-2.5 py-0.5 rounded-full bg-skysoft-100 text-cocoa-800">
+                  Giliran Pemain 1
+                </span>
+              </div>
+
+              <!-- Animated Dice, Boost Badge & Action Buttons -->
+              <div class="my-auto flex flex-col items-center py-2">
+                <div class="flex items-center gap-3 mb-2.5">
+                  <div id="dice-box"
+                    class="w-13 h-13 sm:w-15 sm:h-15 px-3 py-2 rounded-2xl bg-cream-50 border-2 border-rosesweet-500 shadow-sm flex items-center justify-center font-display text-2xl sm:text-3xl font-extrabold text-cocoa-800">
+                    🎲
+                  </div>
+                  <div class="text-left">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-cocoa-600">Langkah Dadu</div>
+                    <div id="dice-value" class="font-display text-base sm:text-lg font-extrabold text-cocoa-800">-</div>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                  <button id="btn-roll-dice" type="button"
+                    class="btn-sweet px-5 py-2.5 sm:px-6 sm:py-3 rounded-2xl text-cocoa-800 font-display font-extrabold text-xs sm:text-sm cursor-pointer">
+                    🎲 Kocok Dadu
+                  </button>
+                  <button id="btn-turbo-step" type="button"
+                    class="btn-sky-sweet px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl text-cocoa-800 font-display font-extrabold text-xs sm:text-sm cursor-pointer">
+                    ✨ Dorongan +2 Petak
+                  </button>
+                </div>
+              </div>
+
+              <!-- Compact Action Log -->
+              <div class="w-full rounded-xl bg-cream-50/95 border border-cream-200 px-3 py-2 text-left">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-cocoa-700 mb-0.5">Catatan Papan</div>
+                <p id="board-log" class="text-xs text-cocoa-700 font-medium line-clamp-2">
+                  Selamat datang di Monopoli Eksponen! Kocok dadu atau pakai Dorongan +2 Petak untuk mulai.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============================================================
+         3. END / SCORE CERTIFICATE SCREEN
+         ============================================================ -->
+    <section id="end-screen" class="hidden card-sweet rounded-3xl p-6 sm:p-8 text-center max-w-2xl mx-auto fade-up">
+      <div id="end-emoji" class="text-5xl mb-2">🏆</div>
+      <h2 id="end-title" class="font-display text-2xl sm:text-4xl font-extrabold text-cocoa-800 mb-1">
+        Permainan Selesai!
+      </h2>
+      <p id="end-sub" class="text-xs sm:text-sm text-cocoa-600 mb-5">
+        Isi refleksi 1 kalimat di bawah, lalu salin ringkasan atau cetak kartu bukti skor untuk nilai tambahan E-LKPD.
+      </p>
+
+      <!-- Certificate Card -->
+      <div id="score-certificate" class="rounded-3xl bg-cream-100/90 border-2 border-skysoft-500/60 p-5 text-left shadow-sm mb-4">
+        <div class="flex items-center justify-between border-b border-cream-200 pb-3 mb-3.5">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-widest text-cocoa-600">Kartu Bukti Skor Nilai Tambahan</div>
+            <div class="font-display font-extrabold text-cocoa-800 text-lg">MONOPOLI EKSPONEN</div>
+          </div>
+          <div id="cert-rank" class="w-12 h-12 rounded-2xl bg-mintsweet-500 text-cocoa-800 font-display text-2xl font-extrabold flex items-center justify-center">
+            A
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 text-xs sm:text-sm mb-3">
+          <div class="rounded-xl bg-cream-50 border border-cream-200 p-2.5">
+            <div class="text-[10px] text-cocoa-600">Nama Peserta</div>
+            <div id="cert-name" class="font-bold text-cocoa-800 truncate">Peserta</div>
+          </div>
+          <div class="rounded-xl bg-cream-50 border border-cream-200 p-2.5">
+            <div class="text-[10px] text-cocoa-600">Kelas &amp; Mode</div>
+            <div id="cert-meta" class="font-bold text-cocoa-800 truncate">-</div>
+          </div>
+          <div class="rounded-xl bg-cream-50 border border-cream-200 p-2.5">
+            <div class="text-[10px] text-cocoa-600">Total Aset (Kas + Rumah)</div>
+            <div id="cert-assets" class="font-display font-extrabold text-mintsweet-700 text-lg">0</div>
+          </div>
+          <div class="rounded-xl bg-cream-50 border border-cream-200 p-2.5">
+            <div class="text-[10px] text-cocoa-600">Tantangan Eksponen Benar</div>
+            <div id="cert-qstats" class="font-display font-extrabold text-skysoft-700 text-lg">0 / 0</div>
+          </div>
+        </div>
+
+        <!-- Owned Houses / Assets List on Certificate -->
+        <div class="rounded-xl bg-cream-50 border border-cream-200 p-3 mb-3">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-cocoa-700 mb-1.5">🏠 Rumah &amp; Aset Hak Milik</div>
+          <div id="cert-houses" class="flex flex-wrap gap-1.5 text-xs">
+            <span class="text-cocoa-600 italic">Belum ada rumah yang dimiliki</span>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-cream-50 border border-cream-200 p-3 mb-3">
+          <div class="text-[10px] font-bold text-cocoa-700 mb-0.5">Refleksi 1 Kalimat</div>
+          <p id="cert-reflection" class="text-xs sm:text-sm text-cocoa-600 italic">
+            (Tulis refleksimu di kolom di bawah)
+          </p>
+        </div>
+
+        <div class="rounded-xl bg-honeysweet-100 border border-honeysweet-500/50 px-3.5 py-2.5 flex items-center justify-between">
+          <span class="text-xs font-bold text-cocoa-800">Rekomendasi Poin Tambahan</span>
+          <span id="cert-bonus" class="font-display font-extrabold text-honeysweet-700 text-base">+8 Poin</span>
+        </div>
+      </div>
+
+      <!-- 1-Sentence Reflection Input -->
+      <div class="text-left mb-4">
+        <label for="reflection-input" class="block text-xs font-bold text-cocoa-800 mb-1 ml-1">
+          Refleksi 1 Kalimat (Apa strategi/sifat eksponen yang paling membantumu?)
+        </label>
+        <input id="reflection-input" type="text" maxlength="160"
+          placeholder="Contoh: Saat membagi pangkat basis sama seperti 5⁷ : 5⁴, pangkatnya dikurangkan jadi 5³."
+          class="w-full px-4 py-2.5 rounded-xl bg-cream-50 border border-cream-200 focus:border-skysoft-500 focus:outline-none text-sm text-cocoa-800" />
+      </div>
+
+      <div id="copy-toast" class="hidden mb-3 px-4 py-2 rounded-xl bg-mintsweet-50 border border-mintsweet-500/40 text-mintsweet-700 text-xs font-bold">
+        Ringkasan skor &amp; daftar rumah berhasil disalin ke papan klip!
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5">
+        <button id="btn-copy-summary" type="button"
+          class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-skysoft-100 hover:bg-skysoft-300/60 border border-skysoft-300 text-cocoa-800 font-display font-bold text-xs sm:text-sm transition cursor-pointer">
+          📋 Salin Ringkasan
+        </button>
+        <button id="btn-print-cert" type="button"
+          class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-mintsweet-50 hover:bg-mintsweet-100 border border-mintsweet-500/40 text-mintsweet-700 font-display font-bold text-xs sm:text-sm transition cursor-pointer">
+          🖨️ Cetak / Simpan Bukti
+        </button>
+        <button id="btn-replay" type="button"
+          class="btn-sweet w-full sm:w-auto px-7 py-3 rounded-2xl text-cocoa-800 font-display font-extrabold text-xs sm:text-sm cursor-pointer">
+          🔁 Main Lagi
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ============================================================
+       MODAL: CHALLENGE / PROPERTY / CHANCE & SURPRISE / RULES
+       ============================================================ -->
+  <div id="modal-backdrop" class="hidden fixed inset-0 bg-cocoa-800/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div id="modal-card" class="card-sweet rounded-3xl max-w-xl w-full p-5 sm:p-6 my-auto fade-up">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div>
+          <span id="modal-tag" class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-honeysweet-100 text-cocoa-800">
+            INFO PAPAN
+          </span>
+          <h3 id="modal-title" class="font-display text-lg sm:text-xl font-extrabold text-cocoa-800 mt-1">
+            Judul Modal
+          </h3>
+        </div>
+        <button id="modal-close-x" type="button"
+          class="w-8 h-8 rounded-full bg-cream-100 hover:bg-cream-200 text-cocoa-800 font-bold text-sm flex items-center justify-center cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <!-- Optional Timer Bar inside Question Modal -->
+      <div id="modal-timer-bar-wrap" class="hidden mb-3">
+        <div class="flex items-center justify-between text-xs font-bold text-cocoa-800 mb-1">
+          <span id="modal-timer-label">⏱️ Sisa Waktu: 60 detik</span>
+          <button id="btn-pause-timer" type="button"
+            class="px-2.5 py-0.5 rounded-lg bg-cream-100 hover:bg-cream-200 border border-cream-200 text-[11px] font-bold text-cocoa-800 cursor-pointer">
+            ⏸️ Jeda Waktu
+          </button>
+        </div>
+        <div class="w-full h-2 rounded-full bg-cream-200 overflow-hidden">
+          <div id="modal-timer-fill" class="h-full rounded-full bg-mintsweet-500 transition-all duration-200" style="width: 100%;"></div>
+        </div>
+      </div>
+
+      <div id="modal-body" class="text-xs sm:text-sm text-cocoa-700 leading-relaxed space-y-3">
+        <!-- Dynamic modal content -->
+      </div>
+
+      <div id="modal-footer" class="mt-5 flex flex-wrap items-center justify-end gap-2.5">
+        <!-- Dynamic action buttons -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       GAME SCRIPT: BOARD, CARDS, HOUSES & NEW QUESTIONS (NO FROG)
+       ============================================================ -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ----------------------------------------------------------
+         1. WEB AUDIO API (Suara Lembut Tanpa File Eksternal)
+         ---------------------------------------------------------- */
+      let audioCtx = null;
+      let soundOn = true;
+
+      function getAudio() {
+        if (!soundOn) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function tone(freq, dur, type = 'sine', vol = 0.07, delay = 0) {
+        const ctx = getAudio();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + dur);
+      }
+
+      const SFX = {
+        dice: () => {
+          tone(360, 0.06, 'triangle', 0.06, 0);
+          tone(480, 0.06, 'triangle', 0.06, 0.07);
+          tone(600, 0.08, 'sine', 0.06, 0.14);
+        },
+        boost: () => {
+          tone(440, 0.07, 'sine', 0.07, 0);
+          tone(660, 0.1, 'triangle', 0.07, 0.06);
+        },
+        step: () => tone(560, 0.045, 'sine', 0.045),
+        house: () => {
+          tone(523, 0.09, 'triangle', 0.08, 0);
+          tone(659, 0.09, 'triangle', 0.08, 0.07);
+          tone(784, 0.1, 'triangle', 0.08, 0.14);
+          tone(1046, 0.18, 'sine', 0.085, 0.21);
+        },
+        correct: () => {
+          tone(587, 0.09, 'triangle', 0.08, 0);
+          tone(880, 0.16, 'sine', 0.08, 0.07);
+        },
+        wrong: () => {
+          tone(250, 0.12, 'sawtooth', 0.06, 0);
+          tone(180, 0.18, 'sine', 0.06, 0.08);
+        },
+        card: () => {
+          tone(494, 0.08, 'sine', 0.07, 0);
+          tone(740, 0.13, 'triangle', 0.07, 0.06);
+        },
+        finish: () => {
+          [523, 659, 784, 1046].forEach((f, idx) => tone(f, 0.2, 'triangle', 0.08, idx * 0.09));
+        }
+      };
+
+      /* ----------------------------------------------------------
+         2. 16-TILE SQUARE BOARD (Cream & Pastel Accents, No Frog)
+         ---------------------------------------------------------- */
+      const GRID_COORDS = [
+        [1, 1], [1, 2], [1, 3], [1, 4], [1, 5],
+        [2, 5], [3, 5], [4, 5], [5, 5],
+        [5, 4], [5, 3], [5, 2], [5, 1],
+        [4, 1], [3, 1], [2, 1]
+      ];
+
+      const BOARD_TILES = [
+        { id: 0, type: 'start', name: 'START', shortLabel: 'START', topic: 'Perkalian Berulang', accent: 'mint' },
+        { id: 1, type: 'property', name: 'Rumah Perkalian Pangkat', shortLabel: 'Perkalian', topic: 'Sifat Perkalian (aᵐ × aⁿ)', price: 90, upgradeCost: 60, baseRent: 35, level: 0, owner: null, accent: 'sky' },
+        { id: 2, type: 'chance', name: 'Kartu Kesempatan', shortLabel: 'Kesempatan', topic: 'Peluang & Bonus', accent: 'mint' },
+        { id: 3, type: 'property', name: 'Rumah Pembagian Pangkat', shortLabel: 'Pembagian', topic: 'Sifat Pembagian (aᵐ : aⁿ)', price: 100, upgradeCost: 65, baseRent: 40, level: 0, owner: null, accent: 'sky' },
+        { id: 4, type: 'bonus', name: 'Pos Dorongan +2', shortLabel: 'Dorongan +2', topic: 'Maju +2 Petak & Bonus Poin', accent: 'honey' },
+        { id: 5, type: 'surprise', name: 'Kartu Kejutan / Aksi', shortLabel: 'Kejutan', topic: 'Aksi Strategis', accent: 'rose' },
+        { id: 6, type: 'property', name: 'Rumah Kurva Pertumbuhan', shortLabel: 'Pertumbuhan', topic: 'Grafik Naik (a > 1)', price: 125, upgradeCost: 80, baseRent: 50, level: 0, owner: null, accent: 'sky' },
+        { id: 7, type: 'property', name: 'Rumah Grafik Peluruhan', shortLabel: 'Peluruhan', topic: 'Grafik Turun (0 < a < 1)', price: 130, upgradeCost: 85, baseRent: 52, level: 0, owner: null, accent: 'rose' },
+        { id: 8, type: 'chance', name: 'Kartu Kesempatan', shortLabel: 'Kesempatan', topic: 'Peluang & Bonus', accent: 'mint' },
+        { id: 9, type: 'property', name: 'Rumah Pangkat Nol & Negatif', shortLabel: 'Pangkat 0/-', topic: 'a⁰ = 1 & a⁻ⁿ', price: 135, upgradeCost: 90, baseRent: 55, level: 0, owner: null, accent: 'honey' },
+        { id: 10, type: 'bonus', name: 'Pos Lompat +3', shortLabel: 'Lompat +3', topic: 'Maju +3 Petak & Tantangan', accent: 'honey' },
+        { id: 11, type: 'property', name: 'Rumah Koloni Ragi 3×', shortLabel: 'Ragi 3×', topic: 'Model Pertumbuhan', price: 145, upgradeCost: 95, baseRent: 60, level: 0, owner: null, accent: 'rose' },
+        { id: 12, type: 'surprise', name: 'Kartu Kejutan / Aksi', shortLabel: 'Kejutan', topic: 'Aksi Strategis', accent: 'rose' },
+        { id: 13, type: 'property', name: 'Rumah Peluruhan Zat', shortLabel: 'Peluruhan Zat', topic: 'Model Peluruhan', price: 150, upgradeCost: 100, baseRent: 65, level: 0, owner: null, accent: 'sky' },
+        { id: 14, type: 'chance', name: 'Kartu Kesempatan', shortLabel: 'Kesempatan', topic: 'Peluang & Bonus', accent: 'mint' },
+        { id: 15, type: 'property', name: 'Rumah Fungsi Eksponen', shortLabel: 'Fungsi f(x)', topic: 'Titik Potong & Kurva', price: 170, upgradeCost: 110, baseRent: 75, level: 0, owner: null, accent: 'honey' }
+      ];
+
+      /* ----------------------------------------------------------
+         3. 16 BANK SOAL BARU (100% Baru, Bebas Duplikasi LKPD)
+         ---------------------------------------------------------- */
+      const QUESTION_BANK = [
+        {
+          topic: 'Perkalian Berulang',
+          q: 'Koloni ragi awal 1 unit menjadi 3 kali lipat tiap siklus. Berapa jumlah ragi pada siklus ke-5 (3⁵)?',
+          options: ['243 unit', '15 unit', '81 unit', '125 unit'],
+          answer: 0,
+          explain: '3⁵ = 3 × 3 × 3 × 3 × 3 = 243 unit.'
+        },
+        {
+          topic: 'Perkalian Berulang',
+          q: 'Bentuk perkalian berulang 5 × 5 × 5 × 5 × 5 × 5 dalam notasi eksponen adalah...',
+          options: ['5⁶ (15.625)', '5⁵ (3.125)', '6⁵ (7.776)', '30'],
+          answer: 0,
+          explain: 'Basis 5 dikalikan berulang 6 kali ditulis 5⁶ = 15.625.'
+        },
+        {
+          topic: 'Perbandingan Nilai Pangkat',
+          q: 'Manakah yang memiliki nilai lebih besar antara 4³ dan 3⁴?',
+          options: ['3⁴ = 81 lebih besar', '4³ = 64 lebih besar', 'Sama besar', 'Tidak terdefinisi'],
+          answer: 0,
+          explain: '4³ = 64 sedangkan 3⁴ = 81. Jadi 3⁴ lebih besar dari 4³.'
+        },
+        {
+          topic: 'Sifat Perkalian Eksponen',
+          q: 'Sederhanakan bentuk 4² × 4⁴ ke dalam bentuk bilangan berpangkat.',
+          options: ['4⁶', '4⁸', '16⁶', '4²'],
+          answer: 0,
+          explain: 'Sifat aᵐ × aⁿ = aᵐ⁺ⁿ, maka 4² × 4⁴ = 4²⁺⁴ = 4⁶.'
+        },
+        {
+          topic: 'Sifat Perkalian Eksponen',
+          q: 'Manakah hasil yang benar untuk 6² × 6³?',
+          options: ['6⁵', '6⁶', '36⁵', '6¹'],
+          answer: 0,
+          explain: 'Pada perkalian basis sama, pangkat dijumlahkan: 6²⁺³ = 6⁵ (bukan 6⁶).'
+        },
+        {
+          topic: 'Sifat Pembagian Eksponen',
+          q: 'Tentukan hasil penyederhanaan dari 5⁷ : 5⁴.',
+          options: ['5³ = 125', '5¹¹ = 48.828.125', '5²⁸', '1³ = 1'],
+          answer: 0,
+          explain: 'Sifat aᵐ : aⁿ = aᵐ⁻ⁿ, maka 5⁷⁻⁴ = 5³ = 125.'
+        },
+        {
+          topic: 'Sifat Pembagian Eksponen',
+          q: 'Bentuk sederhana dari 7⁸ / 7⁵ adalah...',
+          options: ['7³', '7¹³', '7⁴⁰', '1³'],
+          answer: 0,
+          explain: 'Pembagian basis sama mengurangkan pangkat: 7⁸⁻⁵ = 7³.'
+        },
+        {
+          topic: 'Perpangkatan Eksponen',
+          q: 'Sederhanakan bentuk perpangkatan bertingkat (2⁴)².',
+          options: ['2⁸ = 256', '2⁶ = 64', '2¹⁶', '4⁸'],
+          answer: 0,
+          explain: 'Sifat (aᵐ)ⁿ = aᵐˣⁿ, sehingga (2⁴)² = 2⁴ˣ² = 2⁸ = 256.'
+        },
+        {
+          topic: 'Pangkat Nol & Negatif',
+          q: 'Berapakah nilai dari 9⁰ + 2⁻²?',
+          options: ['1 1/4', '1/4', '2', '3/4'],
+          answer: 0,
+          explain: '9⁰ = 1 dan 2⁻² = 1/2² = 1/4, sehingga 1 + 1/4 = 1 1/4.'
+        },
+        {
+          topic: 'Grafik Fungsi Eksponen',
+          q: 'Untuk fungsi h(x) = 3ˣ, tentukan nilai h(0) dan arah grafiknya saat x bertambah.',
+          options: ['h(0) = 1, grafik meningkat', 'h(0) = 0, grafik menurun', 'h(0) = 3, grafik meningkat', 'h(0) = 1, grafik menurun'],
+          answer: 0,
+          explain: '3⁰ = 1 dan karena basis a = 3 > 1, grafik meningkat saat x bertambah.'
+        },
+        {
+          topic: 'Grafik Fungsi Eksponen',
+          q: 'Grafik fungsi peluruhan k(x) = (1/3)ˣ akan...',
+          options: ['Menurun saat x besar & memotong sumbu-y di (0, 1)', 'Meningkat saat x besar & memotong sumbu-y di (0, 3)', 'Mendatar di y = 0', 'Memotong sumbu-x di (1, 0)'],
+          answer: 0,
+          explain: 'Karena 0 < 1/3 < 1, kurva menurun ke kanan dan saat x = 0 nilainya (1/3)⁰ = 1.'
+        },
+        {
+          topic: 'Grafik Fungsi Eksponen',
+          q: 'Jika m(x) = 1ˣ, bagaimana bentuk grafiknya untuk semua nilai x?',
+          options: ['Garis lurus mendatar di y = 1', 'Kurva naik curam', 'Kurva turun mendekati 0', 'Garis diagonal'],
+          answer: 0,
+          explain: '1 dipangkatkan bilangan real berapa pun tetap 1, sehingga grafiknya mendatar di y = 1.'
+        },
+        {
+          topic: 'Pertumbuhan Eksponensial',
+          q: 'Video pendek awal 50 penonton menjadi 3× lipat tiap 10 menit. Berapa penonton setelah 30 menit (t = 3)?',
+          options: ['1.350 penonton', '450 penonton', '150 penonton', '900 penonton'],
+          answer: 0,
+          explain: 'P(3) = 50 × 3³ = 50 × 27 = 1.350 penonton.'
+        },
+        {
+          topic: 'Pertumbuhan Eksponensial',
+          q: 'Tanaman air awal 25 cm² menjadi 2× lipat tiap minggu. Berapa luasnya setelah 4 minggu?',
+          options: ['400 cm²', '200 cm²', '100 cm²', '50 cm²'],
+          answer: 0,
+          explain: 'L(4) = 25 × 2⁴ = 25 × 16 = 400 cm².'
+        },
+        {
+          topic: 'Peluruhan Eksponensial',
+          q: 'Zat radioaktif awal 160 gram menyusut menjadi setengahnya tiap jam. Berapa sisanya setelah 3 jam?',
+          options: ['20 gram', '40 gram', '80 gram', '10 gram'],
+          answer: 0,
+          explain: 'P(3) = 160 × (1/2)³ = 160 × 1/8 = 20 gram.'
+        },
+        {
+          topic: 'Peluruhan Eksponensial',
+          q: 'Selisih suhu teh panas awal 80°C berkurang menjadi 1/2 kalinya tiap 15 menit. Berapa selisih suhu setelah 30 menit (t = 2)?',
+          options: ['20°C', '40°C', '10°C', '60°C'],
+          answer: 0,
+          explain: '30 menit = 2 periode: 80 × (1/2)² = 80 × 1/4 = 20°C.'
+        }
+      ];
+
+      /* ----------------------------------------------------------
+         4. KARTU KESEMPATAN & KARTU KEJUTAN / AKSI
+         ---------------------------------------------------------- */
+      const CHANCE_DECK = [
+        {
+          badge: 'KARTU KESEMPATAN',
+          title: 'Loncatan Pangkat +2 Petak!',
+          desc: 'Langkah eksponenmu melaju +2 petak ke depan dan memberi +40 Poin semangat!',
+          effect: 'jump_cash',
+          steps: 2,
+          cash: 40
+        },
+        {
+          badge: 'KARTU KESEMPATAN',
+          title: 'Hibah Riset Pangkat (+75 Poin)',
+          desc: 'Catatan sifat eksponenmu rapi dan akurat! Kas bertambah +75 Poin.',
+          effect: 'cash',
+          cash: 75
+        },
+        {
+          badge: 'KARTU KESEMPATAN',
+          title: 'Perisai Bebas Penalti',
+          desc: 'Kamu mendapat 🛡️ Perisai untuk menangkis 1 tagihan sewa atau pajak pangkat.',
+          effect: 'shield'
+        },
+        {
+          badge: 'KARTU KESEMPATAN',
+          title: 'Tiket Klaim Rumah Cepat',
+          desc: 'Kamu melaju +3 petak ke depan menuju zona rumah yang bisa diklaim!',
+          effect: 'jump_cash',
+          steps: 3,
+          cash: 0
+        }
+      ];
+
+      const SURPRISE_DECK = [
+        {
+          badge: 'KARTU KEJUTAN / AKSI',
+          title: 'Pajak Kalibrasi Pangkat (-45 Poin)',
+          desc: 'Ada penyesuaian skala pangkat di studio. Kas berkurang 45 Poin (bisa ditangkis Perisai).',
+          effect: 'tax',
+          cash: 45
+        },
+        {
+          badge: 'KARTU KEJUTAN / AKSI',
+          title: 'Ambil Alih Rumah Rival!',
+          desc: 'Jika lawan punya rumah, kamu bisa mengambil alih 1 rumah milik lawan (atau dapat +60 Poin jika lawan belum punya rumah).',
+          effect: 'steal_house'
+        },
+        {
+          badge: 'KARTU KEJUTAN / AKSI',
+          title: 'Evaluasi Mundur (-1 Petak)',
+          desc: 'Kamu mengecek ulang 1 petak di belakang untuk mencari peluang baru (+20 Poin).',
+          effect: 'jump_cash',
+          steps: -1,
+          cash: 20
+        },
+        {
+          badge: 'KARTU KEJUTAN / AKSI',
+          title: 'Kejutan Ganda Kas (+50 Poin)',
+          desc: 'Rumus pertumbuhan eksponensial bekerja optimal! Kas bertambah +50 Poin.',
+          effect: 'cash',
+          cash: 50
+        }
+      ];
+
+      /* ----------------------------------------------------------
+         5. STATE PERMAINAN
+         ---------------------------------------------------------- */
+      const state = {
+        mode: 'bot',
+        playerClass: '-',
+        maxRounds: 8,
+        round: 1,
+        currentPlayer: 0,
+        turnsInRound: 0,
+        boostUsedInRound: [false, false],
+        timerSetting: 60,
+        timeLeft: 60,
+        timerPaused: false,
+        timerId: null,
+        rolling: false,
+        questionDeck: [],
+        players: [
+          { name: 'Pemain 1', cash: 300, pos: 0, shield: false, qCorrect: 0, qTotal: 0 },
+          { name: 'Rival Pastel', cash: 300, pos: 0, shield: false, qCorrect: 0, qTotal: 0 }
+        ],
+        modalResolver: null
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function shuffle(arr) {
+        const c = arr.slice();
+        for (let i = c.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [c[i], c[j]] = [c[j], c[i]];
+        }
+        return c;
+      }
+
+      function drawQuestion() {
+        if (state.questionDeck.length === 0) {
+          state.questionDeck = shuffle(QUESTION_BANK);
+        }
+        return state.questionDeck.pop();
+      }
+
+      function getRent(tile) {
+        return Math.round(tile.baseRent * (1 + tile.level * 0.55));
+      }
+
+      function getTotalAssets(playerIdx) {
+        const p = state.players[playerIdx];
+        const propValue = BOARD_TILES.filter((t) => t.type === 'property' && t.owner === playerIdx).reduce(
+          (sum, t) => sum + t.price + t.level * t.upgradeCost,
+          0
+        );
+        return p.cash + propValue;
+      }
+
+      function logBoard(msg) {
+        $('board-log').textContent = msg;
+      }
+
+      function houseIconsForLevel(level) {
+        const count = Math.max(1, level || 1);
+        return '🏠'.repeat(count);
+      }
+
+      /* ----------------------------------------------------------
+         6. RENDER BOARD, HOUSE OWNERSHIP & HUD
+         ---------------------------------------------------------- */
+      function buildBoardDOM() {
+        const board = $('board-grid');
+        board.querySelectorAll('.tile-cell').forEach((el) => el.remove());
+
+        BOARD_TILES.forEach((tile, idx) => {
+          const [r, c] = GRID_COORDS[idx];
+          const cell = document.createElement('div');
+          cell.id = `tile-${idx}`;
+          cell.className = 'tile-cell';
+          cell.style.gridRow = r;
+          cell.style.gridColumn = c;
+
+          const bandColor =
+            tile.accent === 'mint'
+              ? 'bg-mintsweet-500'
+              : tile.accent === 'rose'
+              ? 'bg-rosesweet-500'
+              : tile.accent === 'honey'
+              ? 'bg-honeysweet-500'
+              : 'bg-skysoft-500';
+
+          const subBadge =
+            tile.type === 'property'
+              ? `<span class="text-[10px] font-extrabold text-cocoa-700">${tile.price}p</span>`
+              : tile.type === 'start'
+              ? `<span class="text-[10px] font-extrabold text-mintsweet-700">+100p</span>`
+              : tile.type === 'bonus'
+              ? `<span class="text-[10px] font-extrabold text-honeysweet-700">✨</span>`
+              : tile.type === 'chance'
+              ? `<span class="text-[10px] font-extrabold text-mintsweet-700">🎟️</span>`
+              : `<span class="text-[10px] font-extrabold text-rosesweet-700">🎀</span>`;
+
+          cell.innerHTML = `
+            <div>
+              <div class="w-full h-1.5 rounded-full ${bandColor} mb-0.5"></div>
+              <div id="tile-house-bar-${idx}" class="min-h-[16px] flex items-center justify-between gap-0.5 mb-0.5"></div>
+              <div class="text-[10px] sm:text-[11px] font-display font-extrabold text-cocoa-800 leading-tight line-clamp-2">
+                ${tile.shortLabel}
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-1 mt-0.5">
+              ${subBadge}
+              <div id="tile-tokens-${idx}" class="flex items-center gap-1"></div>
+            </div>
+          `;
+          board.appendChild(cell);
+        });
+      }
+
+      function updateBoardAndHUD() {
+        const cp = state.currentPlayer;
+        $('panel-p1').className = `card-sweet rounded-2xl p-3.5 border-2 transition ${
+          cp === 0 ? 'border-skysoft-500 ring-2 ring-skysoft-300/60' : 'border-cream-200 opacity-85'
+        }`;
+        $('panel-p2').className = `card-sweet rounded-2xl p-3.5 border-2 transition ${
+          cp === 1 ? 'border-rosesweet-500 ring-2 ring-rosesweet-500/30' : 'border-cream-200 opacity-85'
+        }`;
+
+        $('turn-badge-p1').classList.toggle('hidden', cp !== 0);
+        $('turn-badge-p2').classList.toggle('hidden', cp !== 1);
+
+        [0, 1].forEach((idx) => {
+          const p = state.players[idx];
+          const num = idx + 1;
+          $(`name-p${num}`).textContent = p.name;
+          $(`cash-p${num}`).textContent = p.cash.toLocaleString('id-ID');
+          $(`assets-p${num}`).textContent = getTotalAssets(idx).toLocaleString('id-ID');
+          const ownedHouses = BOARD_TILES.filter((t) => t.type === 'property' && t.owner === idx).length;
+          $(`prop-count-p${num}`).textContent = ownedHouses;
+          $(`shield-p${num}`).classList.toggle('hidden', !p.shield);
+        });
+
+        BOARD_TILES.forEach((tile, idx) => {
+          const cell = $(`tile-${idx}`);
+          cell.classList.remove('owned-p1', 'owned-p2', 'active-landing');
+          if (tile.type === 'property') {
+            if (tile.owner === 0) cell.classList.add('owned-p1');
+            else if (tile.owner === 1) cell.classList.add('owned-p2');
+          }
+          if (state.players[0].pos === idx || state.players[1].pos === idx) {
+            cell.classList.add('active-landing');
+          }
+
+          const houseBar = $(`tile-house-bar-${idx}`);
+          if (tile.type === 'property' && tile.owner !== null) {
+            const isP1 = tile.owner === 0;
+            const ownerTag = isP1 ? 'MILIK P1' : 'MILIK P2';
+            const badgeStyle = isP1
+              ? 'bg-skysoft-100 text-cocoa-800 border border-skysoft-300'
+              : 'bg-rosesweet-100 text-rosesweet-700 border border-rosesweet-500/40';
+            houseBar.innerHTML = `
+              <span class="text-[11px] leading-none" title="Rumah Hak Milik Level ${tile.level}">${houseIconsForLevel(tile.level)}</span>
+              <span class="text-[8px] font-extrabold px-1 py-0.2 rounded ${badgeStyle}">${ownerTag} • L${tile.level}</span>
+            `;
+          } else {
+            houseBar.innerHTML = '';
+          }
+
+          const tokenBox = $(`tile-tokens-${idx}`);
+          tokenBox.innerHTML = '';
+          if (state.players[0].pos === idx) {
+            const t1 = document.createElement('span');
+            t1.className = 'w-3.5 h-3.5 rounded-full bg-skysoft-500 border border-white shadow inline-block';
+            t1.title = state.players[0].name;
+            tokenBox.appendChild(t1);
+          }
+          if (state.players[1].pos === idx) {
+            const t2 = document.createElement('span');
+            t2.className = 'w-3.5 h-3.5 rounded-full bg-rosesweet-500 border border-white shadow inline-block';
+            t2.title = state.players[1].name;
+            tokenBox.appendChild(t2);
+          }
+        });
+
+        // Sidebar property list with house ownership
+        const propList = $('property-list');
+        const props = BOARD_TILES.filter((t) => t.type === 'property');
+        propList.innerHTML = props
+          .map((t) => {
+            const badge =
+              t.owner === 0
+                ? `<span class="px-1.5 py-0.5 rounded bg-skysoft-100 text-cocoa-800 font-extrabold">🏠 P1 (L${t.level})</span>`
+                : t.owner === 1
+                ? `<span class="px-1.5 py-0.5 rounded bg-rosesweet-100 text-rosesweet-700 font-extrabold">🏠 P2 (L${t.level})</span>`
+                : `<span class="text-cocoa-600 font-semibold">${t.price}p</span>`;
+            return `<div class="flex items-center justify-between gap-1 py-1 border-b border-cream-100 last:border-0">
+              <span class="truncate text-cocoa-800 font-medium">${t.shortLabel}</span>
+              ${badge}
+            </div>`;
+          })
+          .join('');
+
+        $('round-indicator').textContent = `Ronde ${Math.min(state.round, state.maxRounds)} / ${state.maxRounds}`;
+        $('turn-indicator').textContent = `Giliran: ${state.players[cp].name}`;
+
+        const boostAvail = !state.boostUsedInRound[cp];
+        $('boost-status-pill').textContent = boostAvail
+          ? `✨ Dorongan Siap (${state.players[cp].name})`
+          : '✨ Dorongan Sudah Dipakai Ronde Ini';
+        $('boost-status-pill').className = boostAvail
+          ? 'px-2.5 py-0.5 rounded-full bg-honeysweet-100 text-honeysweet-700 border border-honeysweet-500/35'
+          : 'px-2.5 py-0.5 rounded-full bg-cream-100 text-cocoa-600 border border-cream-200';
+
+        const canAct = !state.rolling && !(state.mode === 'bot' && cp === 1);
+        $('btn-roll-dice').disabled = !canAct;
+        $('btn-turbo-step').disabled = !canAct || !boostAvail;
+      }
+
+      /* ----------------------------------------------------------
+         7. MODAL & RELAXED TIMER SYSTEM
+         ---------------------------------------------------------- */
+      function stopModalTimer() {
+        if (state.timerId) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+        }
+      }
+
+      function closeModal(result = null) {
+        stopModalTimer();
+        $('modal-backdrop').classList.add('hidden');
+        const resolver = state.modalResolver;
+        state.modalResolver = null;
+        if (resolver) resolver(result);
+      }
+
+      function openModal({ tag, title, bodyHtml, footerButtons, withTimer = false, animateCard = false }) {
+        stopModalTimer();
+        const card = $('modal-card');
+        card.classList.remove('card-reveal', 'fade-up');
+        void card.offsetWidth;
+        card.classList.add(animateCard ? 'card-reveal' : 'fade-up');
+
+        $('modal-tag').textContent = tag || 'INFO';
+        $('modal-title').textContent = title || '';
+        $('modal-body').innerHTML = bodyHtml || '';
+
+        const footer = $('modal-footer');
+        footer.innerHTML = '';
+        (footerButtons || []).forEach((b) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = b.className || 'btn-sweet px-5 py-2.5 rounded-xl text-cocoa-800 font-display font-bold text-xs sm:text-sm cursor-pointer';
+          btn.textContent = b.label;
+          btn.disabled = !!b.disabled;
+          btn.addEventListener('click', () => {
+            if (b.onClick) b.onClick();
+            else closeModal(b.value);
+          });
+          footer.appendChild(btn);
+        });
+
+        const timerWrap = $('modal-timer-bar-wrap');
+        if (withTimer && state.timerSetting > 0) {
+          timerWrap.classList.remove('hidden');
+          state.timeLeft = state.timerSetting;
+          state.timerPaused = false;
+          $('btn-pause-timer').textContent = '⏸️ Jeda Waktu';
+          updateModalTimerUI();
+
+          state.timerId = setInterval(() => {
+            if (state.timerPaused) return;
+            state.timeLeft -= 1;
+            updateModalTimerUI();
+            if (state.timeLeft <= 0) {
+              stopModalTimer();
+              const timeoutBtn = footer.querySelector('[data-timeout-trigger="true"]');
+              if (timeoutBtn) timeoutBtn.click();
+            }
+          }, 1000);
+        } else {
+          timerWrap.classList.add('hidden');
+        }
+
+        $('modal-backdrop').classList.remove('hidden');
+
+        return new Promise((resolve) => {
+          state.modalResolver = resolve;
+        });
+      }
+
+      function updateModalTimerUI() {
+        const pct = Math.max(0, (state.timeLeft / state.timerSetting) * 100);
+        $('modal-timer-label').textContent = `⏱️ Sisa Waktu: ${state.timeLeft} detik`;
+        const fill = $('modal-timer-fill');
+        fill.style.width = `${pct}%`;
+        fill.className =
+          state.timeLeft <= 12
+            ? 'h-full rounded-full bg-rosesweet-500 transition-all duration-200'
+            : 'h-full rounded-full bg-mintsweet-500 transition-all duration-200';
+      }
+
+      $('btn-pause-timer').addEventListener('click', () => {
+        state.timerPaused = !state.timerPaused;
+        $('btn-pause-timer').textContent = state.timerPaused ? '▶️ Lanjutkan Waktu' : '⏸️ Jeda Waktu';
+      });
+
+      $('modal-close-x').addEventListener('click', () => {
+        if (!state.modalResolver) $('modal-backdrop').classList.add('hidden');
+      });
+
+      /* ----------------------------------------------------------
+         8. QUESTION CHALLENGE HELPER
+         ---------------------------------------------------------- */
+      async function askExponentChallenge(playerIdx, purposeLabel) {
+        const q = drawQuestion();
+        const isBot = state.mode === 'bot' && playerIdx === 1;
+        state.players[playerIdx].qTotal += 1;
+
+        const shuffledOpts = shuffle(q.options);
+        const correctText = q.options[q.answer];
+
+        if (isBot) {
+          const botCorrect = Math.random() < 0.7;
+          if (botCorrect) {
+            state.players[1].qCorrect += 1;
+            SFX.correct();
+          } else {
+            SFX.wrong();
+          }
+          await openModal({
+            tag: `TANTANGAN RIVAL • ${q.topic}`,
+            title: purposeLabel,
+            bodyHtml: `
+              <div class="p-3.5 rounded-2xl bg-cream-100 border border-cream-200 font-semibold text-cocoa-800">${q.q}</div>
+              <div class="p-3.5 rounded-2xl ${
+                botCorrect ? 'bg-mintsweet-50 border border-mintsweet-500/40 text-mintsweet-700' : 'bg-rosesweet-50 border border-rosesweet-500/40 text-rosesweet-700'
+              }">
+                <div class="font-extrabold mb-1">${botCorrect ? '✅ Rival Menjawab Tepat!' : '❌ Rival Kurang Tepat!'}</div>
+                <div>Pembahasan: ${q.explain}</div>
+              </div>
+            `,
+            footerButtons: [{ label: 'Lanjut →', value: botCorrect }]
+          });
+          return botCorrect;
+        }
+
+        return new Promise((resolve) => {
+          let answered = false;
+
+          const optionButtonsHtml = shuffledOpts
+            .map(
+              (opt, i) => `
+              <button type="button" data-opt-idx="${i}"
+                class="q-opt-btn w-full text-left px-4 py-3 rounded-xl bg-cream-50 border-2 border-cream-200 hover:border-skysoft-500 hover:bg-skysoft-50 font-semibold text-cocoa-800 transition cursor-pointer">
+                ${opt}
+              </button>`
+            )
+            .join('');
+
+          openModal({
+            tag: `TANTANGAN • ${q.topic}`,
+            title: purposeLabel,
+            withTimer: true,
+            bodyHtml: `
+              <div class="p-3.5 rounded-2xl bg-cream-100 border border-cream-200 font-bold text-cocoa-800">
+                ${q.q}
+              </div>
+              <div id="q-opts-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${optionButtonsHtml}
+              </div>
+              <div id="q-feedback-area" class="hidden p-3.5 rounded-2xl border text-xs sm:text-sm"></div>
+            `,
+            footerButtons: []
+          });
+
+          const footer = $('modal-footer');
+          const tBtn = document.createElement('button');
+          tBtn.type = 'button';
+          tBtn.dataset.timeoutTrigger = 'true';
+          tBtn.className = 'hidden';
+          tBtn.addEventListener('click', () => finishQuestion(false, true));
+          footer.appendChild(tBtn);
+
+          function finishQuestion(isCorrect, isTimeout = false) {
+            if (answered) return;
+            answered = true;
+            stopModalTimer();
+
+            if (isCorrect) {
+              state.players[playerIdx].qCorrect += 1;
+              SFX.correct();
+            } else {
+              SFX.wrong();
+            }
+
+            document.querySelectorAll('.q-opt-btn').forEach((b) => {
+              b.disabled = true;
+              b.classList.remove('cursor-pointer', 'hover:border-skysoft-500', 'hover:bg-skysoft-50');
+              if (b.textContent.trim() === correctText) {
+                b.className = 'w-full text-left px-4 py-3 rounded-xl bg-mintsweet-50 border-2 border-mintsweet-500 font-bold text-mintsweet-700';
+              }
+            });
+
+            const fb = $('q-feedback-area');
+            fb.classList.remove('hidden');
+            if (isCorrect) {
+              fb.className = 'p-3.5 rounded-2xl border bg-mintsweet-50 border-mintsweet-500/40 text-mintsweet-700 fade-up';
+              fb.innerHTML = `<div class="font-extrabold mb-0.5">✅ Jawaban Benar! Tanda Rumah Hak Milik Menanti.</div><div>${q.explain}</div>`;
+            } else {
+              fb.className = 'p-3.5 rounded-2xl border bg-rosesweet-50 border-rosesweet-500/40 text-rosesweet-700 fade-up';
+              fb.innerHTML = `<div class="font-extrabold mb-0.5">${isTimeout ? '⏱️ Waktu Habis!' : '❌ Belum Tepat'}</div><div>${q.explain}</div>`;
+            }
+
+            footer.innerHTML = '';
+            const contBtn = document.createElement('button');
+            contBtn.type = 'button';
+            contBtn.className = 'btn-sweet px-6 py-2.5 rounded-xl text-cocoa-800 font-display font-bold text-xs sm:text-sm cursor-pointer';
+            contBtn.textContent = 'Lanjut →';
+            contBtn.addEventListener('click', () => {
+              closeModal(isCorrect);
+              resolve(isCorrect);
+            });
+            footer.appendChild(contBtn);
+          }
+
+          document.querySelectorAll('.q-opt-btn').forEach((btn, i) => {
+            btn.addEventListener('click', () => {
+              const chosenText = shuffledOpts[i];
+              if (chosenText && !answered) {
+                if (chosenText !== correctText) {
+                  btn.className = 'w-full text-left px-4 py-3 rounded-xl bg-rosesweet-50 border-2 border-rosesweet-500 font-bold text-rosesweet-700';
+                }
+                finishQuestion(chosenText === correctText, false);
+              }
+            });
+          });
+        });
+      }
+
+      /* ----------------------------------------------------------
+         9. MOVEMENT, BOOST STEP, CARDS & HOUSE OWNERSHIP
+         ---------------------------------------------------------- */
+      function sleep(ms) {
+        return new Promise((r) => setTimeout(r, ms));
+      }
+
+      async function moveSteps(playerIdx, stepCount) {
+        const player = state.players[playerIdx];
+        const len = BOARD_TILES.length;
+
+        if (stepCount >= 0) {
+          for (let s = 0; s < stepCount; s++) {
+            const prev = player.pos;
+            player.pos = (player.pos + 1) % len;
+            SFX.step();
+            updateBoardAndHUD();
+            await sleep(150);
+            if (prev > player.pos) {
+              player.cash += 100;
+              logBoard(`${player.name} melewati START dan menerima +100 Poin!`);
+              updateBoardAndHUD();
+            }
+          }
+        } else {
+          const backSteps = Math.abs(stepCount);
+          for (let s = 0; s < backSteps; s++) {
+            player.pos = (player.pos - 1 + len) % len;
+            SFX.step();
+            updateBoardAndHUD();
+            await sleep(150);
+          }
+        }
+      }
+
+      async function triggerTurboBoost(pIdx) {
+        if (state.rolling || state.boostUsedInRound[pIdx]) return;
+        state.rolling = true;
+        state.boostUsedInRound[pIdx] = true;
+        updateBoardAndHUD();
+
+        SFX.boost();
+        const boostDist = 2;
+        const player = state.players[pIdx];
+        $('dice-value').textContent = `✨ +${boostDist} Petak`;
+        logBoard(`${player.name} memakai Dorongan +2 Petak!`);
+
+        await moveSteps(pIdx, boostDist);
+        await handleLanding(pIdx, player.pos);
+        await finishTurn();
+      }
+
+      async function rollAndMoveTurn() {
+        if (state.rolling) return;
+        state.rolling = true;
+        updateBoardAndHUD();
+
+        const pIdx = state.currentPlayer;
+        const player = state.players[pIdx];
+        const diceBox = $('dice-box');
+        diceBox.classList.add('dice-rolling');
+        SFX.dice();
+
+        const finalDice = Math.floor(Math.random() * 6) + 1;
+        for (let i = 0; i < 6; i++) {
+          diceBox.textContent = Math.floor(Math.random() * 6) + 1;
+          await sleep(70);
+        }
+
+        diceBox.classList.remove('dice-rolling');
+        diceBox.textContent = finalDice;
+        $('dice-value').textContent = `${finalDice} Langkah`;
+        logBoard(`${player.name} mengocok dadu dan mendapat ${finalDice}.`);
+
+        await moveSteps(pIdx, finalDice);
+        await handleLanding(pIdx, player.pos);
+        await finishTurn();
+      }
+
+      async function finishTurn() {
+        state.turnsInRound += 1;
+        if (state.turnsInRound >= 2) {
+          state.turnsInRound = 0;
+          state.boostUsedInRound = [false, false];
+          if (state.round >= state.maxRounds) {
+            state.rolling = false;
+            finishMonopoly();
+            return;
+          }
+          state.round += 1;
+        }
+
+        state.currentPlayer = state.currentPlayer === 0 ? 1 : 0;
+        state.rolling = false;
+        updateBoardAndHUD();
+
+        if (state.mode === 'bot' && state.currentPlayer === 1) {
+          await sleep(650);
+          if (!state.boostUsedInRound[1] && Math.random() < 0.3) {
+            await triggerTurboBoost(1);
+          } else {
+            await rollAndMoveTurn();
+          }
+        }
+      }
+
+      async function drawCardModal(pIdx, deckType) {
+        const player = state.players[pIdx];
+        const rivalIdx = pIdx === 0 ? 1 : 0;
+        const rival = state.players[rivalIdx];
+        const isBot = state.mode === 'bot' && pIdx === 1;
+
+        const pool = deckType === 'chance' ? CHANCE_DECK : SURPRISE_DECK;
+        const card = pool[Math.floor(Math.random() * pool.length)];
+        SFX.card();
+
+        let resultNote = card.desc;
+
+        if (card.effect === 'cash') {
+          player.cash += card.cash;
+        } else if (card.effect === 'shield') {
+          player.shield = true;
+        } else if (card.effect === 'jump_cash') {
+          if (card.cash) player.cash += card.cash;
+          await moveSteps(pIdx, card.steps);
+          resultNote += ` Pion kini di petak ${BOARD_TILES[player.pos].shortLabel}.`;
+        } else if (card.effect === 'tax') {
+          if (player.shield) {
+            player.shield = false;
+            resultNote = '🛡️ Perisai milikmu berhasil menangkis Pajak Kalibrasi Pangkat!';
+          } else {
+            const paid = Math.min(player.cash, card.cash);
+            player.cash -= paid;
+            resultNote = `Kas berkurang ${paid} Poin akibat Pajak Kalibrasi Pangkat.`;
+          }
+        } else if (card.effect === 'steal_house') {
+          const rivalHouses = BOARD_TILES.filter((t) => t.type === 'property' && t.owner === rivalIdx);
+          if (rivalHouses.length > 0) {
+            const targetHouse = rivalHouses[0];
+            targetHouse.owner = pIdx;
+            SFX.house();
+            resultNote = `🏠 Aksi Berhasil! Kamu mengambil alih rumah "${targetHouse.name}" dari ${rival.name}!`;
+          } else {
+            player.cash += 60;
+            resultNote = `${rival.name} belum punya rumah, sehingga kamu mendapat bonus +60 Poin!`;
+          }
+        }
+
+        updateBoardAndHUD();
+        logBoard(`${player.name} menarik ${card.badge}: ${card.title}.`);
+
+        if (!isBot) {
+          await openModal({
+            tag: card.badge,
+            title: card.title,
+            animateCard: true,
+            bodyHtml: `
+              <div class="p-4 rounded-2xl bg-honeysweet-50 border-2 border-honeysweet-500/40 text-cocoa-800 font-semibold">
+                ${resultNote}
+              </div>
+            `,
+            footerButtons: [{ label: 'Lanjut →', value: true }]
+          });
+        }
+      }
+
+      async function handleLanding(pIdx, tileIdx) {
+        const player = state.players[pIdx];
+        const rivalIdx = pIdx === 0 ? 1 : 0;
+        const rival = state.players[rivalIdx];
+        const tile = BOARD_TILES[tileIdx];
+        const isBot = state.mode === 'bot' && pIdx === 1;
+
+        if (tile.type === 'start') {
+          player.cash += 50;
+          updateBoardAndHUD();
+          logBoard(`${player.name} mendarat di START (+50 Poin ekstra).`);
+          return;
+        }
+
+        if (tile.type === 'bonus') {
+          const stepBonus = tileIdx === 10 ? 3 : 2;
+          SFX.boost();
+          player.cash += 35;
+          updateBoardAndHUD();
+          logBoard(`${player.name} singgah di ${tile.name} (+35p & maju +${stepBonus} petak)!`);
+          if (!isBot) {
+            await openModal({
+              tag: 'POS DORONGAN',
+              title: `${tile.name} (+35 Poin & Maju +${stepBonus})`,
+              bodyHtml: `<div class="p-3.5 rounded-2xl bg-honeysweet-50 border border-honeysweet-500/45 text-cocoa-800 font-semibold">Kamu mendapat +35 Poin dan melaju +${stepBonus} petak ke depan!</div>`,
+              footerButtons: [{ label: 'Melaju Sekarang! ✨', value: true }]
+            });
+          }
+          await moveSteps(pIdx, stepBonus);
+          if (BOARD_TILES[player.pos].type !== 'bonus') {
+            await handleLanding(pIdx, player.pos);
+          }
+          return;
+        }
+
+        if (tile.type === 'chance' || tile.type === 'surprise') {
+          await drawCardModal(pIdx, tile.type);
+          return;
+        }
+
+        // Property tile: Answering right grants HOUSE OWNERSHIP badge (🏠)
+        if (tile.owner === null) {
+          if (isBot) {
+            if (player.cash >= tile.price) {
+              const ok = await askExponentChallenge(pIdx, `Klaim Rumah ${tile.name} (${tile.price}p)`);
+              if (ok && player.cash >= tile.price) {
+                player.cash -= tile.price;
+                tile.owner = pIdx;
+                tile.level = 1;
+                SFX.house();
+                updateBoardAndHUD();
+                logBoard(`🏠 ${player.name} mendapat Tanda Rumah (Lv1) di ${tile.name}!`);
+              }
+            }
+            return;
+          }
+
+          const choice = await openModal({
+            tag: `ASET KOSONG • ${tile.topic}`,
+            title: `🏠 ${tile.name}`,
+            bodyHtml: `
+              <div class="p-3.5 rounded-2xl bg-cream-100 border border-cream-200 space-y-1">
+                <div>Harga Rumah (Lv1): <strong class="text-cocoa-800">${tile.price} Poin</strong> (Kasmu: <strong>${player.cash} Poin</strong>)</div>
+                <div>Sewa Rumah: <strong class="text-mintsweet-700">${tile.baseRent} Poin</strong></div>
+                <p class="text-xs text-cocoa-600 pt-1">Jawab tantangan eksponen dengan benar untuk mendapatkan <strong>Tanda Rumah Hak Milik (🏠)</strong> &amp; <strong>diskon 20%</strong>!</p>
+              </div>
+            `,
+            footerButtons: [
+              {
+                label: 'Lewati',
+                value: 'skip',
+                className: 'px-4 py-2.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-cocoa-800 font-bold text-xs sm:text-sm cursor-pointer'
+              },
+              {
+                label: 'Jawab & Klaim Rumah 🏠',
+                value: 'buy',
+                disabled: player.cash < Math.round(tile.price * 0.8)
+              }
+            ]
+          });
+
+          if (choice === 'buy') {
+            const solved = await askExponentChallenge(pIdx, `Klaim Rumah Hak Milik: ${tile.name}`);
+            if (solved) {
+              const discPrice = Math.round(tile.price * 0.8);
+              if (player.cash >= discPrice) {
+                player.cash -= discPrice;
+                tile.owner = pIdx;
+                tile.level = 1;
+                SFX.house();
+                updateBoardAndHUD();
+                logBoard(`🏠 Jawaban benar! ${player.name} resmi memiliki ${tile.name} (Lv1, diskon 20%: ${discPrice}p).`);
+              } else {
+                logBoard(`Kas ${player.name} belum cukup untuk mengklaim ${tile.name}.`);
+              }
+            } else {
+              logBoard(`Jawaban belum tepat, rumah ${tile.name} belum menjadi hak milik.`);
+            }
+          } else {
+            logBoard(`${player.name} melewati ${tile.name}.`);
+          }
+          return;
+        }
+
+        if (tile.owner === pIdx) {
+          if (tile.level >= 3) {
+            logBoard(`🏠 ${tile.name} sudah mencapai level rumah tertinggi (Lv3).`);
+            return;
+          }
+
+          if (isBot) {
+            if (player.cash >= tile.upgradeCost + 60) {
+              const ok = await askExponentChallenge(pIdx, `Upgrade Rumah ${tile.name} (Lv${tile.level + 1})`);
+              if (ok && player.cash >= tile.upgradeCost) {
+                player.cash -= tile.upgradeCost;
+                tile.level += 1;
+                SFX.house();
+                updateBoardAndHUD();
+                logBoard(`🏠 ${player.name} meng-upgrade ${tile.name} menjadi Level ${tile.level}!`);
+              }
+            }
+            return;
+          }
+
+          const upChoice = await openModal({
+            tag: `RUMAH MILIK SENDIRI • LEVEL ${tile.level}/3`,
+            title: `Upgrade Rumah: ${tile.name}`,
+            bodyHtml: `
+              <div class="p-3.5 rounded-2xl bg-mintsweet-50 border border-mintsweet-500/35 space-y-1 text-cocoa-800">
+                <div>Biaya Upgrade: <strong>${tile.upgradeCost} Poin</strong> (Kasmu: <strong>${player.cash} Poin</strong>)</div>
+                <div>Sewa saat ini: <strong>${getRent(tile)}p</strong> → Sewa Lv${tile.level + 1}: <strong class="text-mintsweet-700">${Math.round(tile.baseRent * (1 + (tile.level + 1) * 0.55))}p</strong></div>
+              </div>
+            `,
+            footerButtons: [
+              {
+                label: 'Simpan Kas',
+                value: 'no',
+                className: 'px-4 py-2.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-cocoa-800 font-bold text-xs sm:text-sm cursor-pointer'
+              },
+              {
+                label: `Jawab & Upgrade (${tile.upgradeCost}p)`,
+                value: 'yes',
+                disabled: player.cash < tile.upgradeCost
+              }
+            ]
+          });
+
+          if (upChoice === 'yes') {
+            const solved = await askExponentChallenge(pIdx, `Tantangan Upgrade Rumah: ${tile.name}`);
+            if (solved && player.cash >= tile.upgradeCost) {
+              player.cash -= tile.upgradeCost;
+              tile.level += 1;
+              SFX.house();
+              updateBoardAndHUD();
+              logBoard(`🏠 Jawaban benar! Rumah ${tile.name} naik ke Level ${tile.level}!`);
+            } else {
+              logBoard(`Upgrade ${tile.name} dibatalkan.`);
+            }
+          }
+          return;
+        }
+
+        // Rival's property
+        const fullRent = getRent(tile);
+        if (player.shield) {
+          player.shield = false;
+          updateBoardAndHUD();
+          logBoard(`${player.name} memakai 🛡️ Perisai Bebas Penalti di ${tile.name}!`);
+          if (!isBot) {
+            await openModal({
+              tag: 'PERISAI AKTIF',
+              title: 'Bebas Penalti Digunakan!',
+              bodyHtml: `<div class="p-3.5 rounded-2xl bg-mintsweet-50 border border-mintsweet-500/40 text-mintsweet-700 font-semibold">Perisai menahan tagihan sewa ${fullRent} Poin di ${tile.name}.</div>`,
+              footerButtons: [{ label: 'Lanjut →', value: true }]
+            });
+          }
+          return;
+        }
+
+        const solvedDef = await askExponentChallenge(pIdx, `Tagihan Sewa ${rival.name} (${fullRent}p) di ${tile.name}`);
+        const payAmount = solvedDef ? Math.ceil(fullRent * 0.5) : fullRent;
+        const actualPaid = Math.min(player.cash, payAmount);
+        player.cash -= actualPaid;
+        rival.cash += actualPaid;
+        updateBoardAndHUD();
+
+        logBoard(
+          solvedDef
+            ? `${player.name} menjawab benar (diskon sewa 50%!) dan membayar ${actualPaid} Poin ke ${rival.name}.`
+            : `${player.name} membayar sewa ${actualPaid} Poin ke ${rival.name}.`
+        );
+      }
+
+      /* ----------------------------------------------------------
+         10. END SCREEN & SCORE CERTIFICATE (With Owned Houses)
+         ---------------------------------------------------------- */
+      function finishMonopoly() {
+        SFX.finish();
+        $('game-screen').classList.add('hidden');
+        $('end-screen').classList.remove('hidden');
+
+        const p1Assets = getTotalAssets(0);
+        const p2Assets = getTotalAssets(1);
+        const p1Won = p1Assets >= p2Assets;
+
+        $('end-emoji').textContent = state.mode === 'bot' ? (p1Won ? '🏆' : '📘') : '🎉';
+        $('end-title').textContent =
+          state.mode === 'bot'
+            ? p1Won
+              ? 'Selamat! Kamu Unggul!'
+              : 'Ronde Selesai — Coba Lagi!'
+            : `${p1Assets >= p2Assets ? state.players[0].name : state.players[1].name} Unggul!`;
+
+        let rank = 'B';
+        let bonus = '+7 Poin';
+        let badgeCls = 'bg-skysoft-500';
+        const qAcc = state.players[0].qTotal > 0 ? state.players[0].qCorrect / state.players[0].qTotal : 0;
+
+        if (p1Assets >= 550 && qAcc >= 0.7) {
+          rank = 'S';
+          bonus = '+10 Poin';
+          badgeCls = 'bg-mintsweet-500';
+        } else if (p1Assets >= 400 || qAcc >= 0.5) {
+          rank = 'A';
+          bonus = '+8 Poin';
+          badgeCls = 'bg-honeysweet-500';
+        }
+
+        const ownedByP1 = BOARD_TILES.filter((t) => t.type === 'property' && t.owner === 0);
+        const housesBox = $('cert-houses');
+        if (ownedByP1.length > 0) {
+          housesBox.innerHTML = ownedByP1
+            .map(
+              (h) =>
+                `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-mintsweet-50 border border-mintsweet-500/35 text-mintsweet-700 font-bold">🏠 ${h.shortLabel} (Lv${h.level})</span>`
+            )
+            .join('');
+        } else {
+          housesBox.innerHTML = '<span class="text-cocoa-600 italic">Belum ada rumah yang dimiliki</span>';
+        }
+
+        $('cert-rank').textContent = rank;
+        $('cert-rank').className = `w-12 h-12 rounded-2xl ${badgeCls} text-cocoa-800 font-display text-2xl font-extrabold flex items-center justify-center`;
+        $('cert-name').textContent = state.players[0].name;
+        $('cert-meta').textContent = `${state.playerClass} • ${state.mode === 'bot' ? 'vs Rival' : '2P Lokal'}`;
+        $('cert-assets').textContent = `${p1Assets.toLocaleString('id-ID')} Poin`;
+        $('cert-qstats').textContent = `${state.players[0].qCorrect} / ${state.players[0].qTotal}`;
+        $('cert-bonus').textContent = bonus;
+      }
+
+      function buildSummaryText() {
+        const refl = $('reflection-input').value.trim() || '-';
+        const ownedNames = BOARD_TILES.filter((t) => t.type === 'property' && t.owner === 0)
+          .map((t) => `${t.shortLabel} (Lv${t.level})`)
+          .join(', ') || 'Belum ada';
+
+        return [
+          `MONOPOLI EKSPONEN — Bukti Skor Nilai Tambahan E-LKPD`,
+          `Nama: ${$('cert-name').textContent} (${$('cert-meta').textContent})`,
+          `Peringkat: ${$('cert-rank').textContent} | Rekomendasi: ${$('cert-bonus').textContent}`,
+          `Total Aset: ${$('cert-assets').textContent} | Tantangan Benar: ${$('cert-qstats').textContent}`,
+          `Rumah Hak Milik: ${ownedNames}`,
+          `Refleksi 1 Kalimat: ${refl}`
+        ].join('\n');
+      }
+
+      /* ----------------------------------------------------------
+         11. START / RESET / EVENT LISTENERS
+         ---------------------------------------------------------- */
+      function initGame() {
+        const p1Input = $('p1-name').value.trim() || 'Pemain 1';
+        const p2Input =
+          $('p2-name').value.trim() || (state.mode === 'bot' ? 'Rival Pastel' : 'Pemain 2');
+        state.playerClass = $('p-class').value.trim() || 'Kelas X';
+        state.maxRounds = parseInt($('round-select').value, 10) || 8;
+        state.timerSetting = parseInt($('timer-mode-select').value, 10) || 0;
+
+        state.round = 1;
+        state.currentPlayer = 0;
+        state.turnsInRound = 0;
+        state.boostUsedInRound = [false, false];
+        state.rolling = false;
+        state.questionDeck = shuffle(QUESTION_BANK);
+
+        BOARD_TILES.forEach((t) => {
+          if (t.type === 'property') {
+            t.owner = null;
+            t.level = 0;
+          }
+        });
+
+        state.players = [
+          { name: p1Input, cash: 300, pos: 0, shield: false, qCorrect: 0, qTotal: 0 },
+          { name: p2Input, cash: 300, pos: 0, shield: false, qCorrect: 0, qTotal: 0 }
+        ];
+
+        $('dice-box').textContent = '🎲';
+        $('dice-value').textContent = '-';
+        logBoard(`Permainan dimulai (${state.maxRounds} ronde). Giliran ${p1Input}!`);
+
+        buildBoardDOM();
+        updateBoardAndHUD();
+
+        $('start-screen').classList.add('hidden');
+        $('end-screen').classList.add('hidden');
+        $('game-screen').classList.remove('hidden');
+        $('btn-reset-top').classList.remove('hidden');
+      }
+
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.mode = btn.dataset.mode;
+          document.querySelectorAll('.mode-btn').forEach((b) => {
+            const active = b.dataset.mode === state.mode;
+            b.className = `mode-btn px-4 py-3 rounded-xl border-2 text-cocoa-800 font-bold text-sm text-left transition cursor-pointer ${
+              active ? 'border-rosesweet-500 bg-rosesweet-50' : 'border-cream-200 bg-cream-50 hover:border-skysoft-500'
+            }`;
+          });
+          $('p2-label').textContent = state.mode === 'bot' ? 'Nama Rival Bot' : 'Nama Pemain 2';
+          $('p2-name').placeholder = state.mode === 'bot' ? 'Rival Pastel' : 'Pemain 2';
+        });
+      });
+
+      $('btn-start').addEventListener('click', () => {
+        SFX.dice();
+        initGame();
+      });
+
+      $('btn-replay').addEventListener('click', () => {
+        SFX.dice();
+        initGame();
+      });
+
+      $('btn-reset-top').addEventListener('click', () => {
+        stopModalTimer();
+        $('modal-backdrop').classList.add('hidden');
+        $('game-screen').classList.add('hidden');
+        $('end-screen').classList.add('hidden');
+        $('btn-reset-top').classList.add('hidden');
+        $('start-screen').classList.remove('hidden');
+      });
+
+      $('btn-roll-dice').addEventListener('click', rollAndMoveTurn);
+      $('btn-turbo-step').addEventListener('click', () => triggerTurboBoost(state.currentPlayer));
+
+      $('btn-rules').addEventListener('click', () => {
+        openModal({
+          tag: 'PANDUAN BERMAIN',
+          title: 'Aturan Monopoli Eksponen',
+          bodyHtml: `
+            <ul class="list-disc pl-5 space-y-1.5 text-cocoa-800">
+              <li><strong>Kocok Dadu &amp; Dorongan +2 Petak:</strong> Selain kocok dadu, kamu bisa memakai <strong>✨ Dorongan +2 Petak</strong> (1× per ronde) atau mendarat di Pos Dorongan/Lompat untuk melaju ekstra &amp; mendapat bonus poin.</li>
+              <li><strong>Tanda Rumah Hak Milik (🏠):</strong> Jawab tantangan eksponen dengan benar saat mengklaim atau meng-upgrade rumah (Lv1–Lv3) agar muncul badge <strong>🏠 MILIK P1 / MILIK P2</strong> di papan.</li>
+              <li><strong>Kartu Kesempatan &amp; Kejutan:</strong> Tarik kartu dengan animasi untuk dapat bonus kas, Perisai, loncatan petak, pajak, atau aksi ambil alih rumah lawan.</li>
+              <li><strong>Waktu Berpikir Lega:</strong> Timer <strong>60 detik</strong> dengan tombol <strong>Jeda Waktu</strong>, atau pilih <strong>Mode Santai</strong> sejak awal.</li>
+            </ul>
+          `,
+          footerButtons: [{ label: 'Siap Main!', value: true }]
+        });
+      });
+
+      $('btn-sound').addEventListener('click', () => {
+        soundOn = !soundOn;
+        $('sound-icon').textContent = soundOn ? '🔊' : '🔇';
+        $('sound-text').textContent = soundOn ? 'Suara ON' : 'Suara OFF';
+        if (soundOn) tone(620, 0.07, 'sine', 0.06);
+      });
+
+      $('reflection-input').addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        $('cert-reflection').textContent = val || '(Tulis refleksimu di kolom di bawah)';
+      });
+
+      $('btn-copy-summary').addEventListener('click', () => {
+        const text = buildSummaryText();
+        const helper = document.createElement('textarea');
+        helper.value = text;
+        document.body.appendChild(helper);
+        helper.select();
+        try {
+          document.execCommand('copy');
+          const toast = $('copy-toast');
+          toast.classList.remove('hidden');
+          setTimeout(() => toast.classList.add('hidden'), 2600);
+        } catch (err) {
+          // Ignore if clipboard blocked
+        }
+        document.body.removeChild(helper);
+      });
+
+      $('btn-print-cert').addEventListener('click', () => {
+        window.print();
+      });
+    })();
+  </script>
+<!-- ... existing code ... -->
